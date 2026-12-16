@@ -2,79 +2,75 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class PracticaService {
-  saludar(nombre: string): any {
+  evaluarEstudiante(body: {
+    nombre: string;
+    apellido: string;
+    edad: number;
+    nota1: number;
+    nota2: number;
+    nota3: number;
+  }) {
+    const n1 = Number(body.nota1);
+    const n2 = Number(body.nota2);
+    const n3 = Number(body.nota3);
+    const promedio = Number(((n1 + n2 + n3) / 3).toFixed(2));
+    const aprobado = promedio >= 8;
+
     return {
-      mensaje: 'Consulta Exitosa',
-      saludo: 'Hola estimado,' + nombre,
+      nombre: body.nombre,
+      apellido: body.apellido,
+      edad: body.edad,
+      notas: [n1, n2, n3],
+      promedio,
+      aprobado,
+      estado: aprobado ? 'Aprobado' : 'Reprobado',
     };
   }
 
-  sumar(numero1: string, numero2: string): any {
-    return {
-      mensaje: 'Suma Exitosa',
-      resultado: Number(numero1) + Number(numero2),
-    };
+  saludar(nombre: string) {
+    return { mensaje: `Hola ${nombre}` };
   }
 
-  calculadora(body: any): any {
-    let numero1Number: number = Number(body.numero1);
-    let numero2Number: number = Number(body.numero2);
-    let resultado: number | null = null;
-    if (body.operacion == 'suma') {
-      resultado = numero1Number + numero2Number;
-    } else if (body.operacion == 'resta') {
-      resultado = numero1Number - numero2Number;
-    } else if (body.operacion == 'multiplicacion') {
-      resultado = numero1Number * numero2Number;
-    } else if (body.operacion == 'division') {
-      if (numero2Number != 0) {
-        resultado = numero1Number / numero2Number;
-      }
+  sumar(numero1: number | string, numero2: number | string) {
+    const resultado = Number(numero1) + Number(numero2);
+    return { resultado };
+  }
+
+  calculadora(body: { a?: number; b?: number; operacion?: string }) {
+    const a = Number(body?.a ?? 0);
+    const b = Number(body?.b ?? 0);
+    switch (body?.operacion) {
+      case 'resta':
+        return { resultado: a - b };
+      case 'multiplicacion':
+        return { resultado: a * b };
+      case 'division':
+        return { resultado: b !== 0 ? a / b : null };
+      default:
+        return { resultado: a + b };
     }
-    return {
-      mensaje: 'Operacion Exitosa',
-      resultado: resultado ? resultado : 'Operacion Invalida',
-    };
   }
 
-  tablaMultiplicar(numero: string, hasta: string):
-    Array<{ expresion: string; resultado: number }>
-  {
-    let numeroNumber: number = Number(numero);
-    let hastaNumber: number = Number(hasta);
-    const filas: Array<{ expresion: string; resultado: number }> = [];
-    for (let i = 1; i <= hastaNumber; i++) {
-      filas.push(
-        {
-          expresion: `${numeroNumber}x${i}`,
-          resultado: numeroNumber * i,
-        },
-      );
+  tablaMultiplicar(numero: number | string, hasta: number | string = 10) {
+    const base = Number(numero);
+    const limite = Number(hasta) || 10;
+    const tabla: string[] = [];
+    for (let i = 1; i <= limite; i++) {
+      tabla.push(`${base} x ${i} = ${base * i}`);
     }
-    return filas;
+    return { numero: base, hasta: limite, tabla };
   }
 
-  promedio(numeros: number[]): any {
-    let suma: number = 0;
-    for (let i = 0; i<numeros.length; i++) {
-      suma += numeros[i];
+  promedio(numeros: number[] = []) {
+    if (!Array.isArray(numeros) || numeros.length === 0) {
+      return { promedio: 0 };
     }
-    return {
-      mensaje: 'Operacion Exitosa',
-      promedioCalculado: suma / numeros.length,
-    };
+    const suma = numeros.reduce((acc, val) => acc + Number(val), 0);
+    return { promedio: suma / numeros.length };
   }
 
-  areaTriangulo(base: string, altura: string): any {
-    let baseNumber: number = Number(base);
-    let alturaNumber: number = Number(altura);
-    let area: number = (baseNumber * alturaNumber) / 2;
-
-    return {
-      mensaje: 'Operacion Exitosa',
-      base: baseNumber,
-      altura: alturaNumber,
-      area: area,
-    };
+  areaTriangulo(base: number | string, altura: number | string) {
+    const area = (Number(base) * Number(altura)) / 2;
+    return { area };
   }
 }
