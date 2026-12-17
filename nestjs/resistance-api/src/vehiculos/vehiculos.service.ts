@@ -1,4 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Module } from '@nestjs/common';
+import { VehiculosController } from './vehiculos.controller';
+import { VehiculosService } from './vehiculos.service';
 
-@Injectable()
-export class VehiculosService {}
+@Module({
+  controllers: [VehiculosController],
+  providers: [VehiculosService]
+})
+export class VehiculosModule {}
